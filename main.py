@@ -55,6 +55,12 @@ def especiales(year: int):
     try:
         fechas = extraer_especiales(year)
         return {"year": year, "fechas": fechas}
+    except requests.exceptions.HTTPError as e:
+        if e.response.status_code == 404:
+            print("Error 404: URL no encontrada") 
+            raise HTTPException(status_code=404,detail=f"Año {year} no disponible")
+        else:
+            raise HTTPException(status_code=e.response.status_code)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
